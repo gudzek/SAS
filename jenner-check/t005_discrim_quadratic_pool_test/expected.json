@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-30T05:14:06.048214Z",
+  "_captured_run_id": "r_eb2641790dce423dbff7e31dfed41316",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: There were 100 observations read from the data set SASHELP.IRIS.",
+    "NOTE: The data set WORK.IRIS has 100 observations and 5 variables.",
+    "NOTE: The data set WORK.IRISSTAT has 93 observations and 7 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

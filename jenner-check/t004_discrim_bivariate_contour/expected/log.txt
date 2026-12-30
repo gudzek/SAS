@@ -1,0 +1,152 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          DATA iris;
+5          	set sashelp.iris;
+6          RUN;
+
+NOTE: There were 100 observations read from the data set SASHELP.IRIS.
+NOTE: The data set WORK.IRIS has 100 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+7          /*KOD 8----------------------------------------------------------------*/
+8          /*tworzymy zbiór danych potrzebny później do narysowania wykresu-------*/
+9          /*oraz makra rysujące wykresy konturowe
+10         	>contden   - estymowanej funkcji gęstości
+11         	>contprob  - prawdopodobieństwa a posteriori
+12         	>contclass - wyników klasyfikacji------------------------------*/
+13         DATA plotdata;
+14            do PetalLength = -2 to 72 by 0.5;
+15               do PetalWidth= - 5 to 32 by 0.5;
+16                  output;
+17               end;
+18            end;
+19         RUN;
+
+NOTE: The data set WORK.PLOTDATA has 1000 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+20         %let close = thresholdmin=0 thresholdmax=0 offsetmin=0 offsetmax=0;
+21         %let close = xaxisopts=(&close) yaxisopts=(&close);
+22         PROC TEMPLATE;
+23            define statgraph contour;
+24               begingraph;
+25                  layout overlayequated / equatetype=equate &close;
+26                     contourplotparm x=petallength y=petalwidth z=z /
+27                                     contourtype=fill nhint=30;
+28                     scatterplot x=pl y=pw / group=species name='iris'
+29                                 includemissinggroup=false primary=true;
+30                     layout gridded / autoalign=(topleft);
+31                        discretelegend 'iris' / border=false opaque=false;
+32                     endlayout;
+33                  endlayout;
+34               endgraph;
+35            end;
+36         RUN;
+NOTE: STATGRAPH 'contour' has been saved to: SASUSER.TEMPLAT
+NOTE: PROCEDURE TEMPLATE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+37
+38         %macro contden;
+39            data contour(keep=PetalWidth PetalLength species z pl pw);
+40               merge plotd(in=d) iris(keep=PetalWidth PetalLength species
+41                                      rename=(PetalWidth=pw PetalLength=pl));
+42               if d then z = max(setosa,versicolor,virginica);
+43            run;
+44
+45            title3 'Plot of Estimated Densities';
+46
+47            proc sgrender data=contour template=contour;
+48            run;
+49         %mend;
+50
+51         %macro contprob;
+52            data posterior(keep=PetalWidth PetalLength species z pl pw _into_);
+53               merge plotp(in=d) iris(keep=PetalWidth PetalLength species
+54                                      rename=(PetalWidth=pw PetalLength=pl));
+55               if d then z = max(setosa,versicolor,virginica);
+56            run;
+57
+58            title3 'Plot of Posterior Probabilities ';
+59
+60            proc sgrender data=posterior template=contour;
+61            run;
+62         %mend;
+63
+64         %macro contclass;
+65            title3 'Plot of Classification Results';
+66
+67            proc sgrender data=posterior(drop=z rename=(_into_=z)) template=contour;
+68            run;
+69         %mend;
+70
+71
+72
+73         /*KOD 9------------------------------------------------------------------------------------*/
+74         /*wyznaczamy liniowe granice klasyfikacji korzystając z------------------------------------*/
+75         /*Normal thoery (method=normal) oraz zakładając stałość macierzy kowariancji (pool=yes)*/
+76         title2 'korzystając z estymacji rozkładu normalnego i stałości wariancji';
+77         PROC DISCRIM data=iris method=normal pool=yes
+78                      testdata=plotdata testout=plotp testoutd=plotd
+79                      short noclassify crosslisterr;
+80            class Species;
+81            var Petal:;
+82         RUN;
+NOTE: The data set WORK.PLOTP has 100 observations and 5 variables.
+NOTE: The data set WORK.PLOTD has 100 observations and 4 variables.
+NOTE: PROCEDURE DISCRIM used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+83         %contden;
+NOTE: Variable virginica is uninitialized.
+
+NOTE: There were 100 observations read from the data set WORK.PLOTD.
+NOTE: There were 100 observations read from the data set WORK.IRIS.
+NOTE: The data set WORK.CONTOUR has 100 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: PROCEDURE SGRENDER used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+84         %contprob;
+NOTE: Variable virginica is uninitialized.
+
+NOTE: There were 100 observations read from the data set WORK.PLOTP.
+NOTE: There were 100 observations read from the data set WORK.IRIS.
+NOTE: The data set WORK.POSTERIOR has 100 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: PROCEDURE SGRENDER used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+85         %contclass;
+NOTE: PROCEDURE SGRENDER used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+86
+87
+88

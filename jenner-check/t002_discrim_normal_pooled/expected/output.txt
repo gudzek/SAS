@@ -1,0 +1,102 @@
+                                                   The Jenner System            05:14 Wednesday, December 30, 2026     1
+                                  Korzystając z rozkładu normalnego ze stałą wariancją
+
+
+                                                 The DISCRIM Procedure
+
+      Total Sample Size         100    DF Total              99
+      Variables                   1    DF Within Classes     98
+      Classes                     2    DF Between Classes     1
+
+      Number of Observations Read    100
+      Number of Observations Used    100
+
+
+                          Class Level Information
+
+              Variable                                                      Prior
+Species       Name           Frequency       Weight   Proportion      Probability
+Setosa        Setosa                50      50.0000     0.500000         0.500000
+Versicolor    Versicolor            50      50.0000     0.500000         0.500000
+
+
+
+                                                   The Jenner System            05:14 Wednesday, December 30, 2026     2
+                                  Korzystając z rozkładu normalnego ze stałą wariancją
+
+                                                 The DISCRIM Procedure
+Classification Summary for Calibration Data: WORK.IRIS
+Cross-validation Summary using Linear Discriminant Function
+
+Generalized Squared Distance Function
+
+ 2         _          -1     _
+D (X) = (X-X    )' COV    (X-X    )
+ j          (X)j      (X)     (X)j
+
+Posterior Probability of Membership in Each Species
+
+                   2                    2
+Pr(j|X) = exp(-.5 D (X)) / SUM exp(-.5 D (X))
+                   j        k           k
+
+
+        Number of Observations and Percent Classified into Species
+
+From
+Species         Setosa  Versicolor       Total
+
+Setosa              50           0          50
+                100.00        0.00      100.00
+
+Versicolor           0          50          50
+                  0.00      100.00      100.00
+
+Total               50          50         100
+                 50.00       50.00      100.00
+
+Priors         0.50000     0.50000
+
+        Error Count Estimates for Species
+
+                Setosa  Versicolor       Total
+Rate            0.0000      0.0000      0.0000
+Priors          0.5000      0.5000
+
+
+
+                                                   The Jenner System            05:14 Wednesday, December 30, 2026     3
+                                  Korzystając z rozkładu normalnego ze stałą wariancją
+
+                                                 The DISCRIM Procedure
+Classification Summary for Test Data: WORK.PLOTDATA
+Classification Summary using Linear Discriminant Function
+
+Generalized Squared Distance Function
+
+ 2         _       -1   _
+D (X) = (X-X )' COV  (X-X )
+ j          j            j
+
+Posterior Probability of Membership in Each Species
+
+                   2                    2
+Pr(j|X) = exp(-.5 D (X)) / SUM exp(-.5 D (X))
+                   j        k           k
+
+
+        Observation Profile for Test Data
+
+        Number of Observations Read     71
+        Number of Observations Used     71
+
+
+        Number of Observations and Percent Classified into Species
+
+                Setosa  Versicolor       Total
+
+Total               26          45          71
+                 36.62       63.38      100.00
+
+Priors         0.50000     0.50000
+
