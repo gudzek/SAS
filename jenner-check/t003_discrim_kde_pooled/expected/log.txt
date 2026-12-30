@@ -1,0 +1,129 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          DATA iris;
+5          	set sashelp.iris;
+6          RUN;
+
+NOTE: There were 100 observations read from the data set SASHELP.IRIS.
+NOTE: The data set WORK.IRIS has 100 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+7          /*KOD 2--------------------------------------------------------------------------------*/
+8          /*tworzymy wektor plotdata [-5.0, -4.5, -4.0, ..., 30]---------------------------------*/
+9          /*oraz makra rysujące gęstości i prawdopodobieństwo a posteriori dla każdego z gatunków*/
+10         DATA plotdata;
+11            do PetalWidth=-5 to 30 by 0.5;
+12               output;
+13            end;
+14         RUN;
+
+NOTE: The data set WORK.PLOTDATA has 71 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+15         %MACRO plotden;
+16            title3 'Plot of Estimated Densities';
+17
+18            data plotd2;
+19               set plotd;
+20               if setosa     < .002 then setosa     = .;
+21               if versicolor < .002 then versicolor = .;
+22               if virginica  < .002 then virginica  = .;
+23               g = 'Setosa    '; Density = setosa;     output;
+24               g = 'Versicolor'; Density = versicolor; output;
+25               g = 'Virginica '; Density = virginica;  output;
+26               label PetalWidth='szerokość płatka w mm';
+27            run;
+28
+29            proc sgplot data=plotd2;
+30               series y=Density x=PetalWidth / group=g;
+31               discretelegend;
+32            run;
+33         %MEND;
+34         %MACRO plotprob;
+35            title3 'Plot of Posterior Probabilities';
+36
+37            data plotp2;
+38               set plotp;
+39               if setosa     < .01 then setosa     = .;
+40               if versicolor < .01 then versicolor = .;
+41               if virginica  < .01 then virginica  = .;
+42               g = 'Setosa    '; Probability = setosa;     output;
+43               g = 'Versicolor'; Probability = versicolor; output;
+44               g = 'Virginica '; Probability = virginica;  output;
+45               label PetalWidth='szerokość płatka w mm';
+46            run;
+47
+48            proc sgplot data=plotp2;
+49               series y=Probability x=PetalWidth / group=g;
+50               discretelegend;
+51            run;
+52         %MEND;
+53
+54
+55
+56         /*KOD 5---------------------------------------------------------------------------------*/
+57         /*estymujemy gęstości i prawdopodobieństwo a posteriori każdego gatunku-----------------*/
+58         /*wykorzystując jądrowy estymator gęstości oraz zakładając stałość parametru wygładzenia*/
+59         title2 'Korzystając z KDE ze stałym parametrem wygładzenia';
+60         PROC DISCRIM data=iris method=npar kernel=normal
+61                         r=.4 pool=yes
+62                      testdata=plotdata testout=plotp
+63                         testoutd=plotd
+64                      short noclassify crosslisterr;
+65            class Species;
+66            var PetalWidth;
+67         RUN;
+NOTE: The data set WORK.PLOTP has 71 observations and 4 variables.
+NOTE: The data set WORK.PLOTD has 71 observations and 3 variables.
+NOTE: PROCEDURE DISCRIM used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+68         %plotden;
+NOTE: A missing value is less than every number, so comparisons were true for missing
+      values. To leave them out, write "not missing(x) and" before the comparison.
+      Each place is given by: (Number of times) at (Line):(Column).
+
+NOTE: There were 71 observations read from the data set WORK.PLOTD.
+NOTE: The data set WORK.PLOTD2 has 213 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+69         %plotprob;
+NOTE: A missing value is less than every number, so comparisons were true for missing
+      values. To leave them out, write "not missing(x) and" before the comparison.
+      Each place is given by: (Number of times) at (Line):(Column).
+
+NOTE: There were 71 observations read from the data set WORK.PLOTP.
+NOTE: The data set WORK.PLOTP2 has 213 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: Listing image output written to ./ods_output/sgplot1.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.03 seconds
+      cpu time            0.03 seconds
+      
+
+70
+71
+72

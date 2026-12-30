@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_discrim_bivariate_contour",
+  "source_file": "projekt_statystyka_1.sas",
+  "source_blob_sha": "c77202396f5dd0fac19659301900d692c7fb919f",
+  "source_commit": "9f17acaaeb5aef9a58a0d3c884a49b8bb9cf3cd0",
+  "notes": "Sections of the author's script run unchanged on sashelp.iris; the only addition is the options obs=100 autoexec."
+}

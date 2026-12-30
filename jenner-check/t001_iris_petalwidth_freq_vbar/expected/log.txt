@@ -1,0 +1,42 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /*KOD 1-------------------------------------------------------------*/
+5          /*wczytanie danych oraz narysowanie skumulowanego wykresu słupkowego*/
+6          /*oś X - szerokość płatka, oś Y - liczba występień------------------*/
+7          title 'Analiza dyskryminacji Fishera (1936) Iris';
+8          DATA iris;
+9          	set sashelp.iris;
+10         RUN;
+
+NOTE: There were 100 observations read from the data set SASHELP.IRIS.
+NOTE: The data set WORK.IRIS has 100 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+11         PROC FREQ data=iris noprint;
+12            tables petalwidth * species / out=freqout;
+13         RUN;
+NOTE: There were 100 observations read from the data set WORK.IRIS.
+NOTE: The data set WORK.FREQOUT has 15 observations and 4 variables.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+14         PROC SGPLOT data=freqout;
+15            vbar petalwidth / response=count group=species;
+16            keylegend / location=inside position=ne noborder across=1;
+17         RUN;
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+18
+19
+20
